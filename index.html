@@ -5,53 +5,70 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Three-Tier Architecture using Terraform</title>
   <style>
-    :root { --navy:#12152e; --panel:#1c2040; --tf:#7B42BC; --tfl:#b794f0; --ans:#EE0000; --aws:#FF9900; --muted:#aab0d0; --green:#3ddc97; }
-    * { box-sizing: border-box; }
-    body { margin:0; font-family: "Segoe UI", Arial, sans-serif; background:var(--navy); color:#fff; line-height:1.55; }
-    header { background:var(--tf); padding:28px 20px; }
+    :root {
+      --bg:#f4f7fb; --card:#ffffff; --ink:#14213d; --muted:#5b6b86;
+      --teal:#0ea5a4; --teal-d:#0b7f7e; --blue:#2563eb; --amber:#f59e0b;
+      --line:#e3e9f3; --code:#eef2f9;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI", Arial, sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
     .wrap { max-width:1080px; margin:0 auto; padding:0 20px; }
-    header .wrap { display:flex; flex-wrap:wrap; gap:20px; align-items:center; justify-content:space-between; }
-    h1 { margin:0; font-size:2rem; }
-    header p { margin:4px 0 0; color:#eadfff; }
-    .tag { background:#fff; color:#1a1a2e; border-radius:10px; overflow:hidden; text-align:center; min-width:230px; box-shadow:0 4px 14px rgba(0,0,0,.3); }
-    .tag small { display:block; background:var(--ans); color:#fff; font-weight:700; letter-spacing:1px; padding:4px 10px; font-size:.7rem; }
-    .tag strong { display:block; font-size:1.4rem; padding:6px 14px 0; }
-    .tag span { display:block; font-size:.8rem; color:#555; padding:0 14px 8px; }
-    main { padding:28px 0 10px; }
-    section { background:var(--panel); border-radius:16px; padding:22px; margin-bottom:22px; }
-    h2 { margin:0 0 12px; color:var(--tfl); font-size:1.35rem; }
-    img { max-width:100%; height:auto; border-radius:12px; display:block; }
-    .status { display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; }
-    .status b { color:var(--green); }
-    .btn { display:inline-block; background:var(--aws); color:#1a1a2e; font-weight:700; padding:10px 18px; border-radius:10px; text-decoration:none; }
-    .btn:hover { filter:brightness(1.1); }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:18px; }
+
+    /* Hero */
+    .hero { background:linear-gradient(135deg,#0b7f7e 0%,#2563eb 100%); color:#fff; padding:56px 0 90px; position:relative; overflow:hidden; }
+    .hero::after { content:""; position:absolute; right:-120px; top:-120px; width:380px; height:380px; border-radius:50%; background:rgba(255,255,255,.08); }
+    .hero::before { content:""; position:absolute; left:-80px; bottom:-140px; width:300px; height:300px; border-radius:50%; background:rgba(255,255,255,.06); }
+    .hero .wrap { position:relative; z-index:1; display:flex; flex-wrap:wrap; gap:28px; align-items:center; justify-content:space-between; }
+    .pill { display:inline-block; background:rgba(255,255,255,.18); padding:5px 14px; border-radius:999px; font-size:.8rem; letter-spacing:.5px; margin-bottom:14px; }
+    h1 { margin:0; font-size:2.3rem; line-height:1.2; max-width:640px; }
+    .hero p { margin:10px 0 0; color:#dff3f3; max-width:560px; }
+    .badge { background:#fff; color:var(--ink); border-radius:18px; padding:18px 24px; min-width:240px; box-shadow:0 12px 30px rgba(0,0,0,.2); border-left:6px solid var(--amber); }
+    .badge small { display:block; color:var(--muted); font-size:.72rem; letter-spacing:1px; font-weight:700; }
+    .badge strong { display:block; font-size:1.45rem; margin:2px 0; }
+    .badge span { color:var(--teal-d); font-size:.85rem; font-weight:600; }
+
+    /* Status card overlaps hero */
+    main { margin-top:-48px; position:relative; z-index:2; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:24px; margin-bottom:24px; box-shadow:0 6px 20px rgba(20,33,61,.06); }
+    .status { display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; }
+    .status b { color:var(--teal-d); background:#e0f6f5; padding:2px 8px; border-radius:6px; }
+    .btn { display:inline-block; background:var(--amber); color:#1b1b1b; font-weight:700; padding:11px 22px; border-radius:12px; text-decoration:none; box-shadow:0 4px 10px rgba(245,158,11,.35); }
+    .btn:hover { filter:brightness(1.07); }
+
+    h2 { margin:0 0 14px; font-size:1.3rem; color:var(--ink); display:flex; align-items:center; gap:10px; }
+    h2::before { content:""; width:6px; height:22px; border-radius:3px; background:linear-gradient(var(--teal),var(--blue)); }
+    img { max-width:100%; height:auto; border-radius:14px; display:block; border:1px solid var(--line); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px; }
     .cap { color:var(--muted); font-size:.9rem; margin-top:8px; }
     ol { margin:8px 0 0; padding-left:22px; }
-    code { background:#0d1020; padding:2px 6px; border-radius:6px; color:#c3e88d; }
-    footer { text-align:center; padding:26px 20px 40px; color:var(--muted); }
-    footer .links { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin:14px 0; }
-    footer a.link { background:var(--tf); color:#fff; text-decoration:none; padding:10px 18px; border-radius:10px; font-weight:600; }
-    footer a.link:hover { background:#8f56d1; }
+    li { margin-bottom:6px; }
+    code { background:var(--code); padding:2px 7px; border-radius:6px; color:#c026d3; font-family:Consolas, monospace; }
+
+    footer { background:var(--ink); color:#c8d3ea; text-align:center; padding:32px 20px 40px; margin-top:30px; }
+    footer b { color:#fff; }
+    footer .links { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin:16px 0; }
+    footer a.link { background:rgba(255,255,255,.1); color:#fff; text-decoration:none; padding:10px 20px; border-radius:999px; font-weight:600; border:1px solid rgba(255,255,255,.25); }
+    footer a.link:hover { background:var(--teal); border-color:var(--teal); }
   </style>
 </head>
 <body>
-  <header>
+  <header class="hero">
     <div class="wrap">
       <div>
+        <span class="pill">AWS &bull; TERRAFORM &bull; HCL</span>
         <h1>Three-Tier Architecture using Terraform</h1>
-        <p>Highly Available on AWS &bull; Web &rarr; App &rarr; Database &bull; Built with HCL</p>
+        <p>Highly Available on AWS &bull; Web &rarr; App &rarr; Database &bull; Built with Infrastructure as Code</p>
       </div>
-      <div class="tag">
+      <div class="badge">
         <small>HELLO, MY NAME IS</small>
-        <strong>Sukhada Wagale</strong>
-        <span>Associate Cloud Engineer &bull; AWS &amp; DevOps</span>
+        <strong>Kamalnath GK</strong>
+        <span>Cloud &amp; DevOps & Dev</span>
       </div>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="status">
+    <section class="card status">
       <div>
         This page is served by web instance <b>__INSTANCE_ID__</b> in <b>__AZ__</b>.<br>
         Refresh the page to watch the load balancer switch between instances and Availability Zones.
@@ -59,12 +76,12 @@
       <a class="btn" href="/app/">Call the App Tier &rarr;</a>
     </section>
 
-    <section>
+    <section class="card">
       <h2>Three Tier using Terraform</h2>
       <img src="three-tier-terraform-info.png" alt="Three-tier architecture using Terraform with information about Terraform">
     </section>
 
-    <section>
+    <section class="card">
       <h2>Terraform vs Ansible</h2>
       <div class="grid">
         <div>
@@ -78,7 +95,7 @@
       </div>
     </section>
 
-    <section>
+    <section class="card">
       <h2>How HCL builds infrastructure</h2>
       <div class="grid">
         <div>
@@ -99,13 +116,13 @@
   </main>
 
   <footer>
-    <div>Created by <b>Sukhada Wagale</b></div>
+    <div>Created by <b>Kamalnath GK</b> &bull; Based on a project by Sukhada Wagale</div>
     <div class="links">
-      <a class="link" href="https://github.com/sukhada30github" target="_blank" rel="noopener">GitHub</a>
-      <a class="link" href="https://github.com/sukhada30github/3-Tier-Application-with-Terraform" target="_blank" rel="noopener">GitHub Repo</a>
-      <a class="link" href="https://www.linkedin.com/in/sukhada-wagale-0961002b0/" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="link" href="https://github.com/KAMAL4264" target="_blank" rel="noopener">GitHub</a>
+      <a class="link" href="https://github.com/KAMAL4264/TerraForm_3-Tier_Application" target="_blank" rel="noopener">GitHub Repo</a>
+      <a class="link" href="https://www.linkedin.com/in/kamalnath-gk-2004-" target="_blank" rel="noopener">LinkedIn</a>
     </div>
-    <small>Repo: https://github.com/sukhada30github/3-Tier-Application-with-Terraform.git</small>
+    <small>Repo: github.com/KAMAL4264/TerraForm_3-Tier_Application</small>
   </footer>
 </body>
 </html>
